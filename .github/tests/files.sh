@@ -27,6 +27,9 @@ check() {
 	fi
 }
 
+# The main branch, on GitHub or here.
+base() { git rev-parse -q --verify origin/main || git rev-parse -q --verify main; }
+
 # Runs a command on each tracked file that matches, and fails if none does.
 each() {
 	local pattern=$1 file files status=0
@@ -62,6 +65,8 @@ links() {
 	return "$status"
 }
 
+change_log() { python3 .github/release.py --check "$(base)"; }
+
 packages() {
 	local list=.config/dotfiles/packages.txt
 	diff <(grep -v '^#' "$list") <(grep -v '^#' "$list" | sort -u) && ! grep -v '^#' "$list" | grep -vE '^[a-z0-9@._+-]+$'
@@ -75,9 +80,7 @@ secrets_in_files() {
 
 # Also catches a secret that one commit adds and a later one removes.
 secrets_in_commits() {
-	local base=origin/main
-	git rev-parse -q --verify "$base" >/dev/null || base=main
-	git log -p "$base..HEAD" >"$tmp/commits" || return 1
+	git log -p "$(base)..HEAD" >"$tmp/commits" || return 1
 	docker run --rm -i "$GITLEAKS" stdin --redact --no-banner --no-color --verbose <"$tmp/commits"
 }
 
@@ -87,6 +90,7 @@ check "zsh" each '*.zsh*' zsh -n
 check "Lua" each '*.lua' luac -p
 check "Python" each '*.py' python_syntax
 check "Links" links
+check "Change log" change_log
 check "JSON" each '*.json' jq empty
 check "git config" git config --file .config/git/config --list
 check "Package list" packages

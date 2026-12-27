@@ -2,6 +2,13 @@
 
 The files live in their normal places in the home folder. A bare Git repository in `~/.dotfiles` tracks them, so there are no links and no extra tool. Only files that differ from end-4’s are here.
 
+The README, license and other project files stay out of the home folder. To see them, clone the repository somewhere else, or add a full worktree:
+
+```bash
+dot worktree add ~/Projects/dotfiles -b my-change
+git -C ~/Projects/dotfiles sparse-checkout disable
+```
+
 ## Everyday use
 
 `dot` is `git` for that repository:
@@ -48,7 +55,7 @@ To go back, delete `/etc/sddm.conf.d/theme.conf`. If you had one before, it’s 
 
 ## Using a fork
 
-Change `REPO` and `PUSH_URL` at the top of `install.sh`, and `RAW` in the two install tests, to your fork’s addresses. Then use your fork’s address in the install command.
+Change `REPO` and `PUSH_URL` at the top of `install.sh`, and `RAW` in the two install tests, to your fork’s addresses. The change log’s releases use `REPO` in [`release.py`](../release.py). Then use your fork’s address in the install command.
 
 ## Checks
 
@@ -57,6 +64,7 @@ Change `REPO` and `PUSH_URL` at the top of `install.sh`, and `RAW` in the two in
 | [`files.sh`](../tests/files.sh) | Pull requests and merges | Lints scripts, checks the configs for mistakes, looks for secrets |
 | [`install.sh`](../tests/install.sh) | Pull requests, merges and Mondays | Installs in clean Arch containers |
 | `install.sh live` | After a merge | Runs the public install command |
+| [`release.py`](../release.py) | After the live check | Tags the version, and releases it when people would notice a change |
 
 Both scripts also run locally, with Docker. The install test uses the last commit. Hyprland and the login screen need a real session, so they aren’t tested.
 
