@@ -1,36 +1,29 @@
-# Amit's dotfiles
+<p align="center"><img src="docs/banner.png" width="1280" alt="dotfiles, drawn in colored dots. One command, and a new laptop feels like mine. Hyprland, zsh and kitty, in English and Hebrew."></p>
 
-My zsh, Hyprland, kitty, micro, fastfetch and git settings, on top of [CachyOS](https://cachyos.org) with Hyprland and [end-4's dotfiles](https://github.com/end-4/dots-hyprland). Install those two first.
+<p align="center"><b><a href="#install">Install</a></b> · <a href="#whats-inside">What’s inside</a> · <a href="#make-it-yours">Make it yours</a> · <a href="docs/how-it-works.md">How it works</a></p>
+
+My settings, on top of [CachyOS](https://cachyos.org) and [end-4’s Hyprland dotfiles](https://github.com/end-4/dots-hyprland).
 
 ## Install
+
+With those two in place:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/amitushx/dotfiles/main/.config/dotfiles/install.sh | bash
 ```
 
-It shows what it will do and asks before changing anything. Files it replaces are moved to `~/.dotfiles-backup`, and running it again skips what's done. The [pixie](https://github.com/xCaptaiN09/pixie-sddm) login theme is asked about separately.
+It shows a plan and asks before changing anything. Files it replaces are backed up, and running it again is safe.
 
-To see the plan and change nothing, end the command with `| bash -s -- --dry-run`.
+## What’s inside
 
-> [!NOTE]
-> `.config/git/config` has my name and email, and `.config/hypr/monitors.lua` my monitors. Change them if you're not me.
+| For | What you get |
+| --- | --- |
+| **Hyprland** | English and Hebrew with `Alt+Shift`, moving windows with `Super+Shift+1–9`, two monitors |
+| **zsh** | Oh My ZSH, the Starship prompt, suggestions, completion and highlighting as you type |
+| **kitty** | end-4’s look, opening zsh |
+| **micro** | The Catppuccin Macchiato colors |
+| **fastfetch** | Two layouts, one with room for a Pokémon |
 
-## Everyday use
+## Make it yours
 
-The files live in their normal places in the home folder, tracked by a bare repository in `~/.dotfiles`. `dot` is `git` for it:
-
-```bash
-dot switch -c bigger-font
-dot add ~/.config/kitty/kitty.conf
-dot commit -m "Bigger font"
-dot push -u origin bigger-font
-```
-
-`main` is protected, so changes reach it through a pull request.
-
-Pushing needs an [SSH key on GitHub](https://github.com/settings/keys):
-
-```bash
-ssh-keygen -t ed25519
-cat ~/.ssh/id_ed25519.pub
-```
+Fork it, then change the name in [`.config/git/config`](../.config/git/config) and the screens in [`.config/hypr/monitors.lua`](../.config/hypr/monitors.lua). To install from your fork, see [How it works](docs/how-it-works.md#using-a-fork).
