@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Lints the scripts, checks the configs for mistakes and looks for secrets.
-# Needs Docker, zsh, Lua and jq. Runs every check, then says which failed.
+# Needs Docker, zsh, Lua, Python and jq. Runs every check, then says which failed.
 # The checks are called by name, which ShellCheck can't follow:
 # shellcheck disable=SC2329
 
@@ -49,6 +49,19 @@ workflows() {
 	docker run --rm -v "$PWD:/repo:ro" -w /repo "$ACTIONLINT" -no-color "${files[@]}"
 }
 
+python_syntax() { python3 -c 'import ast, sys; ast.parse(open(sys.argv[1]).read())' "$1"; }
+
+# Links in the docs to files that aren't here.
+links() {
+	local file link status=0
+	while IFS= read -r file; do
+		while IFS= read -r link; do
+			[[ -e $(dirname "$file")/$link ]] || { echo "$file: $link"; status=1; }
+		done < <(grep -oP '(\]\(|href="|src=")\K[^)"#]+' "$file" | grep -v '^https:')
+	done < <(git ls-files '*.md')
+	return "$status"
+}
+
 packages() {
 	local list=.config/dotfiles/packages.txt
 	diff <(grep -v '^#' "$list") <(grep -v '^#' "$list" | sort -u) && ! grep -v '^#' "$list" | grep -vE '^[a-z0-9@._+-]+$'
@@ -72,6 +85,8 @@ check "Shell scripts" shell_scripts
 check "Workflows" workflows
 check "zsh" each '*.zsh*' zsh -n
 check "Lua" each '*.lua' luac -p
+check "Python" each '*.py' python_syntax
+check "Links" links
 check "JSON" each '*.json' jq empty
 check "git config" git config --file .config/git/config --list
 check "Package list" packages
