@@ -8,9 +8,9 @@ export XDG_DATA_HOME=$HOME/.local/share
 export XDG_CACHE_HOME=$HOME/.cache
 export XDG_CONFIG_HOME=$HOME/.config
 export XDG_STATE_HOME=$HOME/.local/state
-export _Z_DATA=$XDG_DATA_HOME/z
 
 # Misc
+typeset -U path # no duplicates
 export PATH=$PATH:$HOME/bin:$HOME/.local/bin:/usr/local/bin
 export LANG=en_IL.UTF-8
 export MICRO_TRUECOLOR='1'
