@@ -1,0 +1,12 @@
+# What these configs need. One package per line.
+bat
+fastfetch
+fzf
+git
+imagemagick
+kitty
+micro
+starship
+tealdeer
+ttf-jetbrains-mono-nerd
+zsh
