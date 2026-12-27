@@ -28,6 +28,7 @@ expect() {
 }
 
 says() { grep -qF -- "$1" "$OUT"; }
+lacks() { ! says "$1"; }
 exits() { [[ $status -eq $1 ]]; }
 dot() { git --git-dir="$HOME/.dotfiles" --work-tree="$HOME" "$@"; }
 snapshot() { find ~ \( -type f -o -type l \) -print0 | sort -z | xargs -0 sha1sum; }
@@ -52,6 +53,11 @@ add_end4() {
 }
 
 files_match() { [[ -z $(dot status --short --untracked-files=no) ]]; }
+home_is_clean() {
+	local file
+	for file in .github CHANGELOG.md CLAUDE.md LICENSE; do [[ ! -e ~/$file ]] || { echo "$file"; return 1; }; done
+	[[ -f ~/.zshenv && -f ~/.config/dotfiles/install.sh ]]
+}
 backed_up() { [[ $(cat ~/.dotfiles-backup/*/.config/kitty/kitty.conf) == "# end-4" && $(find ~/.dotfiles-backup -type f | wc -l) -eq 2 ]]; }
 uses_zsh() { [[ $(getent passwd tester) == */zsh ]]; }
 zsh_starts() {
@@ -77,6 +83,7 @@ case_full() {
 	answer 'y\ny\n' "$PIPED"
 	expect "installs" exits 0
 	expect "every file is in place" files_match
+	expect "project files stay out of the home folder" home_is_clean
 	expect "replaced files are backed up" backed_up
 	expect "zsh is the default shell" uses_zsh
 	expect "zsh starts with its plugins and prompt" zsh_starts
@@ -98,10 +105,12 @@ case_full() {
 
 case_decline() {
 	add_end4
+	echo "# mine" >~/CLAUDE.md
 	snapshot >/tmp/before
 	run --dry-run
 	expect "a dry run works" exits 0
 	expect "it lists what it would back up" says ".config/kitty/kitty.conf"
+	expect "your own CLAUDE.md isn't in the plan" lacks "CLAUDE.md"
 	expect "a dry run changes nothing" unchanged
 	answer 'n\n' "$PIPED"
 	expect "saying no stops it" exits 1
@@ -113,6 +122,7 @@ case_decline() {
 
 case_failure() {
 	add_end4
+	echo "# mine" >~/CLAUDE.md
 	git config --global url.file:///nowhere/.insteadOf https://github.com/ohmyzsh/
 	answer 'y\n' "$PIPED"
 	expect "a failed step is reported" says "✗ Oh My ZSH"
@@ -122,6 +132,7 @@ case_failure() {
 	expect "running it again finishes" exits 0
 	expect "every file is in place" files_match
 	expect "the backup is kept" backed_up
+	expect "your own CLAUDE.md is left alone" grep -qx "# mine" ~/CLAUDE.md
 	expect "saying no skips the login theme" test ! -e /etc/sddm.conf.d/theme.conf
 }
 

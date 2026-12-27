@@ -23,6 +23,9 @@ PLUGINS=(
 	"zsh-syntax-highlighting https://github.com/zsh-users/zsh-syntax-highlighting.git e6683f20e5c38d3e5447f45845d04ddda75d0f23"
 )
 
+# About the repository rather than the laptop, so they stay out of the home folder.
+PROJECT_FILES=(.github CHANGELOG.md CLAUDE.md LICENSE)
+
 # The main branch is the Qt6 version. Its own install.sh picked Qt5 by mistake.
 PIXIE_URL=https://github.com/xCaptaiN09/pixie-sddm.git
 PIXIE_COMMIT=1e1a863761f742e8d509d569382b17c112e29fdc
@@ -110,8 +113,17 @@ get_dotfiles() {
 	git_dir=$tmp/dotfiles
 	git clone --quiet --bare --single-branch --branch "$BRANCH" --filter=blob:none "$REPO" "$git_dir" ||
 		die "Couldn't download the dotfiles from $REPO"
+	mkdir -p "$git_dir/info"
+	{ echo '/*' && printf '!/%s\n' "${PROJECT_FILES[@]}"; } >"$git_dir/info/sparse-checkout"
+	dot config core.sparseCheckout true
+	# Your own files with these names are left alone.
+	dot config sparse.expectFilesOutsideOfPatterns true
 	dot read-tree HEAD
+	dot ls-files -z -- "${PROJECT_FILES[@]/#/:/}" | dot update-index -z --skip-worktree --stdin
 }
+
+# The files for the home folder, with any options for git ls-files.
+home_files() { dot ls-files "$@" -- . "${PROJECT_FILES[@]/#/:!/}"; }
 
 find_conflicts() {
 	local meta path parent
@@ -126,10 +138,10 @@ find_conflicts() {
 		done
 		if [[ -L $HOME/$path || -d $HOME/$path ]]; then
 			conflicts+=("$path")
-		elif [[ -e $HOME/$path && $(git hash-object --no-filters "$HOME/$path") != "${meta##* }" ]]; then
+		elif [[ -e $HOME/$path && $(git hash-object --no-filters "$HOME/$path") != "$(cut -d' ' -f2 <<<"$meta")" ]]; then
 			conflicts+=("$path")
 		fi
-	done < <(dot ls-tree -rz HEAD)
+	done < <(home_files -sz)
 }
 
 find_missing() {
@@ -166,7 +178,7 @@ show_plan() {
 		row Install "$(plural ${#packages[@]} package): $(join "${packages[@]}")"
 	fi
 	if [[ -z $have_dotfiles ]]; then
-		row Add "$(plural "$(dot ls-files | wc -l)" dotfile)"
+		row Add "$(plural "$(home_files | wc -l)" dotfile)"
 	fi
 	if [[ ${#conflicts[@]} -gt 0 ]]; then
 		row "Back up" "$(plural ${#conflicts[@]} file) to ~${BACKUP#"$HOME"}"
