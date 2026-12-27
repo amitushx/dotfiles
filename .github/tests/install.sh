@@ -12,15 +12,17 @@ RAW=https://raw.githubusercontent.com/amitushx/dotfiles/main/.config/dotfiles/in
 cases=(full decline failure stops)
 if [[ ${1:-} == live ]]; then
 	cases=(live)
-	# GitHub serves the old script for a few minutes after a merge.
+	# GitHub serves the old script for a few minutes after a merge. Compare with
+	# main as it is now, since another merge may have landed in the meantime.
 	for _ in {1..30}; do
-		if curl -fsSL "$RAW" | cmp -s - .config/dotfiles/install.sh; then
+		git fetch --quiet origin main
+		if [[ $(curl -fsSL "$RAW" | git hash-object --stdin) == $(git rev-parse FETCH_HEAD:.config/dotfiles/install.sh) ]]; then
 			fresh=1
 			break
 		fi
 		sleep 15
 	done
-	[[ -n ${fresh:-} ]] || { echo "GitHub still serves a different install script than this one."; exit 1; }
+	[[ -n ${fresh:-} ]] || { echo "GitHub still serves an older install script than the one on main."; exit 1; }
 fi
 
 tmp=$(mktemp -d)

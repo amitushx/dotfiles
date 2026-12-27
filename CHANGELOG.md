@@ -2,6 +2,12 @@
 
 What changed for anyone using these dotfiles. Internal changes are under "For developers".
 
+## 1.0.1 - 2026-12-27
+
+### For developers
+
+- The live check no longer fails when another merge lands while it waits.
+
 ## 1.0.0 - 2026-12-27
 
 - One command installs everything: packages, dotfiles, Oh My ZSH and its plugins. It shows a plan, asks once, and backs up the files it replaces.
